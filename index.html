@@ -26,7 +26,7 @@
 --EUR:light-dark(#e5301f,#ff5a48);--GBP:light-dark(#3fb82f,#5fe04d);--AUD:light-dark(#1630f0,#6a85ff);--NZD:light-dark(#e23fc3,#ff70dc);
 --USD:light-dark(#ee9227,#ffb04d);--CAD:light-dark(#6a11f5,#a77bff);--CHF:light-dark(#8d6420,#cf9c50);--JPY:light-dark(#2fb6ee,#62d3ff);
 --SGD:light-dark(#00a39a,#2fd6c9);--HKD:light-dark(#6b7280,#a3abb8);--CNH:light-dark(#c99a06,#f2c230);--SEK:light-dark(#4f7fb0,#82aee0);--NOK:light-dark(#9b2c4f,#e0668c);
---PLN:light-dark(#e07a9a,#ffa3c0);--MXN:light-dark(#2e7d32,#6fcf73);--ZAR:light-dark(#ff5e00,#ff8a3d);--TRY:light-dark(#7f1d1d,#e05656)}
+--PLN:light-dark(#e07a9a,#ffa3c0);--MXN:light-dark(#2e7d32,#6fcf73);--ZAR:light-dark(#ff5e00,#ff8a3d);--TRY:light-dark(#7f1d1d,#e05656);--XAU:light-dark(#b8860b,#f0c24b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
@@ -160,13 +160,13 @@ select{font:700 18px Outfit,sans-serif;min-height:44px;padding:0 10px;border-rad
 <script>
 {
 const $=q=>document.querySelector(q);
-const POOL=['EUR','GBP','AUD','NZD','USD','CAD','CHF','SGD','HKD','CNH','SEK','NOK','PLN','MXN','ZAR','TRY','JPY'];
-const NAME={EUR:'ユーロ',GBP:'ポンド',AUD:'豪ドル',NZD:'NZドル',USD:'米ドル',CAD:'加ドル',CHF:'スイスフラン',JPY:'円',SGD:'シンガポールドル',HKD:'香港ドル',CNH:'人民元',SEK:'スウェーデンクローナ',NOK:'ノルウェークローネ',PLN:'ポーランドズロチ',MXN:'メキシコペソ',ZAR:'南アランド',TRY:'トルコリラ'};
-const USDPER={EUR:1.162,GBP:1.334,AUD:.661,NZD:.578,USD:1,CAD:1/1.392,CHF:1/.796,JPY:1/155.8,SGD:1/1.302,HKD:1/7.781,CNH:1/7.118,SEK:1/9.42,NOK:1/10.13,PLN:1/3.652,MXN:1/18.32,ZAR:1/17.61,TRY:1/42.55};
-const BETA={EUR:-.2,GBP:.1,AUD:.9,NZD:.85,USD:0,CAD:.5,CHF:-.6,JPY:-.9,SGD:.3,HKD:0,CNH:.3,SEK:.4,NOK:.6,PLN:.5,MXN:1,ZAR:1.1,TRY:.4};
-const VOL={HKD:.08,CNH:.5,SGD:.6,MXN:1.2,ZAR:1.3,TRY:1.2};
+const POOL=['EUR','GBP','AUD','NZD','USD','CAD','CHF','SGD','HKD','CNH','SEK','NOK','PLN','MXN','ZAR','TRY','JPY','XAU'];
+const NAME={EUR:'ユーロ',GBP:'ポンド',AUD:'豪ドル',NZD:'NZドル',USD:'米ドル',CAD:'加ドル',CHF:'スイスフラン',JPY:'円',SGD:'シンガポールドル',HKD:'香港ドル',CNH:'人民元',SEK:'スウェーデンクローナ',NOK:'ノルウェークローネ',PLN:'ポーランドズロチ',MXN:'メキシコペソ',ZAR:'南アランド',TRY:'トルコリラ',XAU:'金（ゴールド）'};
+const USDPER={EUR:1.162,GBP:1.334,AUD:.661,NZD:.578,USD:1,CAD:1/1.392,CHF:1/.796,JPY:1/155.8,SGD:1/1.302,HKD:1/7.781,CNH:1/7.118,SEK:1/9.42,NOK:1/10.13,PLN:1/3.652,MXN:1/18.32,ZAR:1/17.61,TRY:1/42.55,XAU:4200};
+const BETA={EUR:-.2,GBP:.1,AUD:.9,NZD:.85,USD:0,CAD:.5,CHF:-.6,JPY:-.9,SGD:.3,HKD:0,CNH:.3,SEK:.4,NOK:.6,PLN:.5,MXN:1,ZAR:1.1,TRY:.4,XAU:-.4};
+const VOL={HKD:.08,CNH:.5,SGD:.6,MXN:1.2,ZAR:1.3,TRY:1.2,XAU:1.6};
 const DEF=['EUR','GBP','AUD','NZD','USD','CAD','CHF','JPY'];
-const P=POOL.length,UI=POOL.indexOf('USD'),J=9*3600e3,H=36e5,M=6e4;
+const P=POOL.length,UI=POOL.indexOf('USD'),XI=POOL.indexOf('XAU'),J=9*3600e3,H=36e5,M=6e4;
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let cfg={mode:'demo',key:'',sec:60,lim:8};
 try{Object.assign(cfg,JSON.parse(store.get('cs-cfg','{}'))||{})}catch(e){}
@@ -187,10 +187,13 @@ let A=[],PAIRS=[];
 function setActive(list){A=POOL.map((c,i)=>list.includes(c)?i:-1).filter(i=>i>=0);store.set('cs-cur',A.map(i=>POOL[i]).join(','))}
 setActive(store.get('cs-cur',DEF.join(',')).split(',').filter(c=>POOL.includes(c)));
 if(A.length<3)setActive(DEF);
-const mkPairs=()=>{PAIRS=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)PAIRS.push([A[i],A[j]])};
+const mkPairs=()=>{PAIRS=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)PAIRS.push([A[i],A[j]]);if(GOLD)PAIRS.push([XI,UI])};
+let GOLD=true;
+const FX=()=>[...A,XI].filter(i=>i!==UI&&(i!==XI||GOLD));
 const pn=p=>POOL[p[0]]+'/'+POOL[p[1]];
 const isJ=p=>POOL[p[1]]==='JPY';
-const dpOf=(p,v)=>isJ(p)?3:v>=5?4:5;
+const isG=p=>p[0]===XI;
+const dpOf=(p,v)=>isG(p)?2:isJ(p)?3:v>=5?4:5;
 
 /* ---------- デモ（模擬レート） ---------- */
 const DEMO={timer:null,
@@ -213,8 +216,8 @@ const DEMO={timer:null,
 
 /* ---------- 実レート（Twelve Data） ---------- */
 const TD={log:[],run:0,timer:null,
-  sym:c=>['EUR','GBP','AUD','NZD'].includes(c)?c+'/USD':'USD/'+c,
-  syms(){return A.filter(i=>i!==UI).map(i=>this.sym(POOL[i]))},
+  sym:c=>['EUR','GBP','AUD','NZD','XAU'].includes(c)?c+'/USD':'USD/'+c,
+  syms(){return FX().map(i=>this.sym(POOL[i]))},
   async wait(cost,id){
     for(;;){if(id!==this.run)throw new Error('stop');const now=Date.now();this.log=this.log.filter(x=>now-x[0]<61e3);
       const used=this.log.reduce((a,x)=>a+x[1],0);if(used+cost<=cfg.lim)return;
@@ -237,24 +240,25 @@ const TD={log:[],run:0,timer:null,
   async fill(mins,id){
     const res=await this.call('time_series?interval=1min&timezone=UTC&outputsize='+Math.min(5000,Math.max(2,mins)),this.syms(),id);
     const maps=new Map(),times=new Set(),bad=[];
-    for(const i of A){if(i===UI)continue;const s=this.sym(POOL[i]),r=res[s],m=new Map(),inv=s.startsWith('USD/');
-      if(!r||r.status==='error'||!r.values){bad.push(POOL[i]);continue}
+    for(const i of FX()){const s=this.sym(POOL[i]),r=res[s],m=new Map(),inv=s.startsWith('USD/');
+      if(!r||r.status==='error'||!r.values){if(i===XI){GOLD=false;goldOff();continue}bad.push(POOL[i]);continue}
       for(const v of r.values){const t=Date.parse(v.datetime.replace(' ','T')+'Z'),c=+v.close,h=+v.high,l=+v.low;if(!(c>0&&h>0&&l>0)||!t)continue;
         m.set(t,inv?[-Math.log(c),-Math.log(l),-Math.log(h)]:[Math.log(c),Math.log(h),Math.log(l)]);times.add(t)}
       maps.set(i,m)}
     if(bad.length)throw new Error(bad.join('・')+' のレートが取得できませんでした。この通貨を外すか、プランを確認してください。');
     const ts=[...times].sort((a,b)=>a-b),last=DS.n?DS.T[DS.n-1]:-Infinity;
     const c=new Float64Array(P),h=new Float64Array(P),l=new Float64Array(P),have=new Set([UI]);
-    if(DS.n)for(const i of A){c[i]=DS.C[i][DS.n-1];have.add(i)}
+    const need=FX().length+1;
+    if(DS.n)for(const i of FX()){c[i]=DS.C[i][DS.n-1];have.add(i)}
     for(const t of ts){
-      for(const i of A){if(i===UI)continue;const v=maps.get(i).get(t);if(v){c[i]=v[0];h[i]=v[1];l[i]=v[2];have.add(i)}else{h[i]=l[i]=c[i]}}
-      if(t>last&&have.size>=A.length)push(t,c,h,l);
+      for(const i of FX()){const v=maps.get(i).get(t);if(v){c[i]=v[0];h[i]=v[1];l[i]=v[2];have.add(i)}else{h[i]=l[i]=c[i]}}
+      if(t>last&&have.size>=need)push(t,c,h,l);
     }
   },
   async tick(id){
     const res=await this.call('price?format=JSON',this.syms(),id),c=new Float64Array(P);
-    for(const i of A)c[i]=DS.C[i][DS.n-1];
-    for(const i of A){if(i===UI)continue;const s=this.sym(POOL[i]),p=+(res[s]&&res[s].price);if(p>0)c[i]=this.conv(s,p)}
+    for(const i of FX())c[i]=DS.C[i][DS.n-1];
+    for(const i of FX()){const s=this.sym(POOL[i]),p=+(res[s]&&res[s].price);if(p>0)c[i]=this.conv(s,p)}
     push(Date.now(),c);
   },
   async loop(id){
@@ -279,7 +283,7 @@ const TD={log:[],run:0,timer:null,
   stop(){this.run++;clearTimeout(this.timer)}
 };
 let SRC=null;
-function restart(){if(SRC)SRC.stop();SRC=cfg.mode==='td'&&cfg.key?TD:DEMO;
+function restart(){if(SRC)SRC.stop();GOLD=true;goldOff();SRC=cfg.mode==='td'&&cfg.key?TD:DEMO;
   const b=$('#badge');b.innerHTML=SRC===TD?'<i></i>実レート':'<i></i>デモ';SRC.start();render()}
 function status(t,err){const s=$('#st');s.textContent=t;s.classList.toggle('err',!!err)}
 
@@ -389,8 +393,10 @@ function drawC(){
   g+=`<line x1="${L}" x2="${L+iw}" y1="${y}" y2="${y}" style="stroke:var(--tealD)" stroke-dasharray="3 3"/><rect x="${L+iw+2}" y="${y-10}" width="${R-4}" height="20" rx="4" style="fill:var(--tealD)"/><text x="${W-4}" y="${y+4}" text-anchor="end" style="fill:#fff">${last.toFixed(dp)}</text>`;
   s.innerHTML=g;
 }
-function pairInfo(p){const C=DS.C,e=ser.ib,a=Math.exp(C[p[0]][ser.ia]-C[p[1]][ser.ia]),c=Math.exp(C[p[0]][DS.n-1]-C[p[1]][DS.n-1]),b=Math.exp(C[p[0]][e]-C[p[1]][e]),pip=isJ(p)?.01:1e-4;return{c,pips:(b-a)/pip,pct:(b/a-1)*100}}
-function chg(i){const cl=i.pips>=0?'up':'dn',sg=i.pips>=0?'+':'';return`<span class="${cl}">${sg}${i.pips.toFixed(1)}pips<small>${sg}${i.pct.toFixed(2)}%</small></span>`}
+function pairInfo(p){const C=DS.C,e=ser.ib,a=Math.exp(C[p[0]][ser.ia]-C[p[1]][ser.ia]),c=Math.exp(C[p[0]][DS.n-1]-C[p[1]][DS.n-1]),b=Math.exp(C[p[0]][e]-C[p[1]][e]),pip=isG(p)?1:isJ(p)?.01:1e-4;return{c,pips:(b-a)/pip,pct:(b/a-1)*100,u:isG(p)?'ドル':'pips'}}
+const isG2=i=>i.u==='ドル';
+function goldOff(){mkPairs();if(!GOLD&&isG(pair))pair=PAIRS.find(p=>pn(p)==='USD/JPY')||PAIRS[0];$('#sel').innerHTML=PAIRS.map(p=>`<option value="${pn(p)}">${pn(p)}</option>`).join('');$('#sel').value=pn(pair)}
+function chg(i){const cl=i.pips>=0?'up':'dn',sg=i.pips>=0?'+':'';return`<span class="${cl}">${sg}${i.pips.toFixed(isG2(i)?2:1)}${i.u}<small>${sg}${i.pct.toFixed(2)}%</small></span>`}
 function panel(){
   if(!ser){$('#pp').textContent='-';$('#pc').textContent='';$('#rb').innerHTML='';$('#cv').innerHTML='';return}
   const i=pairInfo(pair);$('#pp').textContent=i.c.toFixed(dpOf(pair,i.c));
@@ -404,7 +410,7 @@ function render(){build();$('#ttl').textContent=ser?ser.title:per[3](per[2](Date
 /* ---------- 設定 ---------- */
 function cfgUI(){
   $('#chips').innerHTML=A.map(c=>`<button type="button" data-c="${POOL[c]}" aria-label="${NAME[POOL[c]]}を外す"><i style="background:var(--${POOL[c]})"></i>${POOL[c]}<span>×</span></button>`).join('');
-  const rest=POOL.filter((c,i)=>!A.includes(i));
+  const rest=POOL.filter((c,i)=>!A.includes(i)&&i!==XI);
   $('#addSel').innerHTML=rest.length?rest.map(c=>`<option value="${c}">${c}　${NAME[c]}</option>`).join(''):'<option value="">追加できる通貨はありません</option>';
   $('#addBtn').disabled=!rest.length||A.length>=12;
   $('#hint').textContent=A.length>=12?'最大12通貨までです。追加するには先にどれかを外してください。':'チップをタップすると外せます（3〜12通貨）。';
@@ -415,14 +421,14 @@ function formUI(){
 }
 function costUI(){
   const td=document.querySelector('input[name=src]:checked')?.value==='td';$('#tdBox').hidden=!td;
-  const n=A.length-(A.includes(UI)?1:0),sec=+$('#sec').value||60,per=n*60/sec,lim=+$('#lim').value||8;
+  const n=FX().length,sec=+$('#sec').value||60,per=n*60/sec,lim=+$('#lim').value||8;
   $('#cost').textContent=`取得する銘柄は${n}本。1回の更新で${n}クレジット、1分あたり約${per.toFixed(1)}クレジット使います。`+(per>lim?`上限（${lim}/分）を超えるので、実際の更新はそのぶん遅くなります。`:'')+(lim<=8?`無料プラン（1日800クレジット）だと、1日に約${Math.floor(800/Math.min(per,lim))}分ぶん更新できます。`:'');;
 }
 function changed(reload){
   mkPairs();
   if(!A.includes(pair[0])||!A.includes(pair[1]))pair=PAIRS.find(p=>pn(p)==='USD/JPY')||PAIRS[0];
   if(!A.includes(focus))focus=-1;
-  $('#sel').innerHTML=PAIRS.map(p=>`<option>${pn(p)}</option>`).join('');$('#sel').value=pn(pair);
+  $('#sel').innerHTML=PAIRS.map(p=>`<option value="${pn(p)}">${pn(p)}${isG(p)?'（ゴールド）':''}</option>`).join('');$('#sel').value=pn(pair);
   cfgUI();costUI();hov=null;
   if(reload&&SRC===TD)restart();else render();
 }
